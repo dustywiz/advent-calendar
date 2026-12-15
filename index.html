@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Advent Calendar 禮物 Planner</title>
+<meta name="description" content="24格 Advent Calendar 禮物 planner，資料儲存在自己部機。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--gold:#c9972f;--green:#128a4c;--red:#d92d20;
+--bg1:#eef8f0;--bg2:#d9f0de;--bg3:#f7fff8;--deep:#177245;--ink:#173d28;
+--accent:#57a773;--soft:#a9d6b8;--board1:#bfe6cb;--board2:#8fd0a5;--boardBorder:#4c9a68;
+--box1:#e4f6e9;--box2:#b9e4c6;--stripe1:#eefaf1;--stripe2:#c4e9d0;--stripe3:#f4fbf5;--stripe4:#aedcbc;
+--tagSmall:#2e9e63;--inputBorder:#9fd0ae;--shade:rgba(23,61,40,.5);--shadow:rgba(23,114,69,.25)}
+html[data-theme="yellow"]{--bg1:#fffbe8;--bg2:#fff0b8;--bg3:#fffdf4;--deep:#9a6b00;--ink:#54400a;
+--accent:#d9a514;--soft:#f0d678;--board1:#ffe89a;--board2:#ffd94d;--boardBorder:#d9a514;
+--box1:#fff6cf;--box2:#ffe27a;--stripe1:#fffbe0;--stripe2:#ffe89a;--stripe3:#fffdf0;--stripe4:#ffd94d;
+--tagSmall:#c98a04;--inputBorder:#ecd27a;--shade:rgba(84,64,10,.5);--shadow:rgba(154,107,0,.25)}
+html[data-theme="blue"]{--bg1:#eaf4ff;--bg2:#cfe6ff;--bg3:#f6fbff;--deep:#155a9e;--ink:#16324f;
+--accent:#5b9bd5;--soft:#a8cdf0;--board1:#bcdcf8;--board2:#8ec3ef;--boardBorder:#4a8ac2;
+--box1:#e1f0fd;--box2:#b3d7f7;--stripe1:#eef6fe;--stripe2:#c2def9;--stripe3:#f4faff;--stripe4:#a5cdf2;
+--tagSmall:#2f7fc4;--inputBorder:#9cc4ea;--shade:rgba(22,50,79,.5);--shadow:rgba(21,90,158,.25)}
+.themes{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.themes span{font-size:13px;font-weight:600}
+.themeBtn{display:flex;align-items:center;gap:7px;border:2px solid var(--soft);background:#fff;color:var(--ink);
+border-radius:99px;padding:7px 14px 7px 9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.themeBtn i{width:20px;height:20px;border-radius:50%;display:block;border:2px solid rgba(0,0,0,.12)}
+.themeBtn[data-theme="green"] i{background:linear-gradient(140deg,#bfe6cb,#2e9e63)}
+.themeBtn[data-theme="yellow"] i{background:linear-gradient(140deg,#ffe89a,#e6b800)}
+.themeBtn[data-theme="blue"] i{background:linear-gradient(140deg,#bcdcf8,#2f7fc4)}
+.themeBtn.on{border-color:var(--deep);box-shadow:0 0 0 2px var(--soft)}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Microsoft JhengHei",sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3));color:var(--ink)}
+.wrap{max-width:680px;margin:0 auto;padding:14px 12px 40px}
+h1{font-size:22px;margin:4px 0 2px;text-align:center;color:var(--deep)}
+.sub{text-align:center;font-size:13px;opacity:.8;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:8px}
+.stat{background:#fff;border:1.5px solid var(--soft);border-radius:12px;padding:8px 4px;text-align:center;min-width:0}
+.stat b{display:block;font-size:16px;line-height:1.2;white-space:nowrap}
+.stat span{font-size:11px;opacity:.75}
+.stat.warn{border-color:var(--red);background:#fff1f0;color:var(--red)}
+.bar{height:10px;background:#fff;border:1.5px solid var(--soft);border-radius:99px;overflow:hidden;margin-bottom:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .3s}
+.bar.over i{background:var(--red)}
+.notice{display:none;background:#fff8e1;border:1.5px solid #e6a817;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:10px}
+.notice.show{display:block}
+.saved{text-align:center;font-size:12px;opacity:.7;margin:0 0 8px}
+</style>
+<script>try{var _d=JSON.parse(localStorage.getItem("advent-calendar-box-planner-v1")||"null");
+if(_d&&["green","yellow","blue"].indexOf(_d.theme)>=0)document.documentElement.dataset.theme=_d.theme;}catch(e){}</script>
+</head>
+<body>
+<div class="wrap">
+<h1>🎄 Advent Calendar 禮物 Planner</h1>
+<p class="sub">㩒一格入禮物，填好有綠剔 ✓ 資料自動儲存喺呢部機</p>
+<div class="themes" role="group" aria-label="揀盒顏色">
+<span>盒顏色：</span>
+<button type="button" class="themeBtn" data-theme="green" aria-pressed="false"><i></i>綠色</button>
+<button type="button" class="themeBtn" data-theme="yellow" aria-pressed="false"><i></i>黃色</button>
+<button type="button" class="themeBtn" data-theme="blue" aria-pressed="false"><i></i>藍色</button>
+</div>
+<div class="notice" id="storageWarn">⚠️ 呢個瀏覽器唔畀儲存資料（可能係私人模式），閂咗頁面記錄會唔見。建議用「下載備份」保存，或者用正常模式開。</div>
+<div class="stats">
+<div class="stat" id="stFilled"><b>0/24</b><span>已填格數</span></div>
+<div class="stat" id="stMoney"><b>$0</b><span>已用 / $600</span></div>
+<div class="stat" id="stPricier"><b>0/7</b><span>貴少少</span></div>
+<div class="stat" id="stSmall"><b>0/17</b><span>小禮物</span></div>
+</div>
+<div class="bar" id="budgetBar"><i></i></div>
+<p class="saved" id="savedMsg">尚未有記錄</p>
+<style>
+.boardWrap{background:linear-gradient(160deg,var(--board1),var(--board2));border:3px solid var(--boardBorder);border-radius:18px;padding:10px;box-shadow:0 8px 24px var(--shadow);position:relative}
+.boardWrap:before{content:"❄ ✦ ❄ ✦ ❄";display:block;text-align:center;color:var(--gold);letter-spacing:8px;font-size:13px;margin-bottom:8px}
+.board{display:grid;grid-template-columns:repeat(24,1fr);grid-template-rows:repeat(19,1fr);aspect-ratio:24/19.5;gap:3px}
+.box{border:1.5px solid var(--accent);border-radius:7px;background:linear-gradient(150deg,var(--box1),var(--box2));color:var(--ink);font:inherit;cursor:pointer;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden;min-width:0;min-height:0;position:relative}
+.box:nth-child(3n){background:repeating-linear-gradient(45deg,var(--stripe1) 0 8px,var(--stripe2) 8px 16px)}
+.box:nth-child(4n){background:repeating-linear-gradient(0deg,var(--stripe3) 0 7px,var(--stripe4) 7px 14px)}
+.box:active{transform:scale(.97)}
+.box .num{background:#fff;border-radius:99px;min-width:20px;height:20px;line-height:20px;padding:0 4px;font-weight:700;font-size:12px;text-align:center;flex:none}
+.box .gift{font-size:10px;line-height:1.15;text-align:center;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.box .price{font-size:9px;opacity:.75;line-height:1}
+.box .tick{position:absolute;top:2px;right:2px;background:var(--green);color:#fff;width:17px;height:17px;border-radius:50%;font-size:11px;line-height:17px;text-align:center;font-weight:700}
+.box .tag{position:absolute;top:2px;left:2px;font-size:9px;border-radius:99px;padding:1px 5px;color:#fff;line-height:1.3}
+.tag.p{background:var(--gold)}.tag.s{background:var(--tagSmall)}
+.box.filled{border-color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}
+.box.swapSrc{outline:3px solid var(--gold);outline-offset:-1px}
+body.swapping .box{animation:pulse 1s infinite alternate}
+@keyframes pulse{from{filter:brightness(1)}to{filter:brightness(1.12)}}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button.act{flex:1 1 30%;border:1.5px solid var(--accent);background:#fff;color:var(--deep);border-radius:12px;padding:11px 6px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+button.act.primary{background:var(--deep);color:#fff;border-color:var(--deep)}
+button.act.danger{color:var(--red);border-color:#f0a49e}
+h2{font-size:16px;color:var(--deep);margin:18px 0 8px}
+.missing{display:flex;flex-wrap:wrap;gap:6px}
+.missing span{background:#fff;border:1.5px dashed var(--accent);border-radius:99px;padding:4px 11px;font-size:13px}
+.missing .done{border-style:solid;border-color:var(--green);color:var(--green);font-weight:700}
+ul.filledList{list-style:none;margin:0;padding:0}
+ul.filledList li{background:#fff;border:1px solid var(--soft);border-radius:10px;padding:9px 12px;margin-bottom:6px;font-size:14px;display:flex;gap:8px;align-items:baseline}
+ul.filledList .n{font-weight:700;color:var(--deep);flex:none}
+ul.filledList .p{margin-left:auto;flex:none;opacity:.75;font-size:13px}
+.empty{font-size:13px;opacity:.7}
+.foot{font-size:12px;opacity:.65;text-align:center;margin-top:22px;line-height:1.6}
+</style>
+<div class="boardWrap"><div class="board" id="board" aria-label="24格 Advent Calendar"></div></div>
+<div class="actions">
+<button class="act primary" id="swapBtn" type="button">⇄ Swap 換位</button>
+<button class="act" id="copyBtn" type="button">📋 複製清單</button>
+<button class="act" id="exportBtn" type="button">⬇ 下載備份</button>
+<button class="act" id="importBtn" type="button">⬆ 匯入備份</button>
+<button class="act danger" id="clearBtn" type="button">🗑 清除全部</button>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+<h2>仲未買嘅格</h2><div class="missing" id="missing"></div>
+<h2>已買清單</h2><ul class="filledList" id="filledList"></ul>
+<p class="foot">每個朋友用自己部機開呢個檔案，記錄會儲喺自己瀏覽器，<br>閂咗再開返同一檔案就會見返。換機／清瀏覽器資料前記得下載備份。</p>
+</div>
+<style>
+.modal{position:fixed;inset:0;background:var(--shade);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media(min-width:560px){.modal{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{margin:0 0 14px;font-size:19px}
+.sheet label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+.sheet input[type=text],.sheet input[type=number],.sheet textarea{width:100%;border:1.5px solid var(--inputBorder);border-radius:10px;padding:11px;font-size:16px;font-family:inherit;color:var(--ink)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;border:1.5px solid var(--inputBorder);background:#fff;border-radius:10px;padding:11px;font-size:15px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.seg button.on{background:var(--deep);color:#fff;border-color:var(--deep);font-weight:700}
+.sheetBtns{display:flex;gap:8px;margin-top:20px}
+.sheetBtns button{flex:1;border-radius:12px;padding:13px;font-size:15px;cursor:pointer;font-family:inherit;border:1.5px solid var(--accent);background:#fff;color:var(--deep)}
+.sheetBtns .save{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.sheetBtns .del{flex:.7;color:var(--red);border-color:#f0a49e}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:99px;font-size:14px;transition:transform .3s;z-index:60;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%)}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+<div class="sheet">
+<h2 id="modalTitle">第 1 格</h2>
+<label for="fName">禮物名稱 *</label>
+<input type="text" id="fName" placeholder="例如：盲盒、護手霜、朱古力" autocomplete="off">
+<label for="fPrice">價錢 HK$（可唔入）</label>
+<input type="number" id="fPrice" min="0" step="0.5" inputmode="decimal" placeholder="例如：45">
+<label>類別</label>
+<div class="seg" id="fTag">
+<button type="button" data-tag="pricier">✨ 貴少少（7份）</button>
+<button type="button" data-tag="small">🎁 小禮物（17份）</button>
+</div>
+<label for="fNote">備註（可唔入）</label>
+<textarea id="fNote" rows="2" placeholder="例如：喺邊度買、畀邊個"></textarea>
+<div class="sheetBtns">
+<button type="button" class="del" id="delBtn">刪除</button>
+<button type="button" id="cancelBtn">取消</button>
+<button type="button" class="save" id="saveBtn">儲存 ✓</button>
+</div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* Layout on a 24-col x 19-row grid: [number, colStart, colEnd, rowStart, rowEnd]
+   1=8=4=6 (4 wide x 3 tall); 15/10/11 are 5 wide (>8) and equal height (2);
+   4 (4 wide) wider than 13 (3 wide); 24 tall centre, narrowed to 4 wide. */
+var LAYOUT=[
+[5,1,13,1,3],[3,13,16,1,4],[21,16,18,1,4],[7,18,25,1,6],
+[18,1,9,3,5],[24,9,13,3,20],[2,1,9,5,8],
+[20,13,18,4,6],[22,13,17,6,8],[14,17,25,6,8],
+[8,1,5,8,11],[4,5,9,8,11],[12,13,25,8,11],
+[15,1,6,11,13],[13,6,9,11,15],[17,13,18,11,15],[23,18,21,11,15],[9,21,25,11,20],
+[10,1,6,13,15],[11,1,6,15,17],[16,6,9,15,17],
+[1,1,5,17,20],[6,5,9,17,20],[19,13,21,15,20]
+];
+var KEY="advent-calendar-box-planner-v1", BUDGET=600;
+var state={}; /* { "1": {name,price,tag,note}, ... } */
+var theme="green", THEMES=["green","yellow","blue"];
+var storageOK=true, editing=null, editTag="small", swapFrom=null;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function load(){
+ try{
+  var raw=localStorage.getItem(KEY);
+  if(raw){var d=JSON.parse(raw);
+   if(d&&typeof d==="object"){
+    if(d.gifts&&typeof d.gifts==="object"){state=d.gifts;
+     if(THEMES.indexOf(d.theme)>=0)theme=d.theme;}
+    else state=d; /* old format: gifts only */}}
+ }catch(e){storageOK=false;}
+ if(!storageOK) $("storageWarn").classList.add("show");
+}
+function save(){
+ if(!storageOK) return;
+ try{localStorage.setItem(KEY,JSON.stringify({theme:theme,gifts:state}));
+  $("savedMsg").textContent="✓ 已自動儲存 "+new Date().toLocaleTimeString("zh-HK",{hour:"2-digit",minute:"2-digit"});
+ }catch(e){storageOK=false;$("storageWarn").classList.add("show");}
+}
+function applyTheme(t){
+ if(THEMES.indexOf(t)<0)t="green";
+ theme=t; document.documentElement.dataset.theme=t;
+ Array.prototype.forEach.call(document.querySelectorAll(".themeBtn"),function(b){
+  var on=b.dataset.theme===t;
+  b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false");});
+}
+Array.prototype.forEach.call(document.querySelectorAll(".themeBtn"),function(b){
+ b.addEventListener("click",function(){applyTheme(b.dataset.theme);save();
+  toast("🎨 已轉做"+b.textContent.trim()+"盒");});});
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");
+ clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2200);}
+function render(){
+ var board=$("board"); board.innerHTML="";
+ LAYOUT.forEach(function(b){
+  var n=b[0], e=state[n];
+  var btn=document.createElement("button"); btn.type="button";
+  btn.className="box"+(e?" filled":"")+(swapFrom===n?" swapSrc":"");
+  btn.style.gridColumn=b[1]+" / "+b[2];
+  btn.style.gridRow=b[3]+" / "+b[4];
+  btn.setAttribute("aria-label","第"+n+"格"+(e?"："+e.name:"（未填）"));
+  var html='<span class="num">'+n+"</span>";
+  if(e){
+   html+='<span class="tick">✓</span>';
+   html+='<span class="tag '+(e.tag==="pricier"?"p":"s")+'">'+(e.tag==="pricier"?"貴":"小")+"</span>";
+   html+='<span class="gift">'+esc(e.name)+"</span>";
+   if(e.price!=null&&e.price!=="") html+='<span class="price">$'+esc(e.price)+"</span>";
+  }
+  btn.innerHTML=html;
+  btn.addEventListener("click",function(){onBox(n)});
+  board.appendChild(btn);
+ });
+ var filled=0,spent=0,pricier=0,small=0,missing=[],list=[];
+ for(var i=1;i<=24;i++){var e2=state[i];
+  if(e2){filled++; if(e2.price)spent+=Number(e2.price)||0;
+   if(e2.tag==="pricier")pricier++; else small++; list.push(i);}
+  else missing.push(i);}
+ $("stFilled").querySelector("b").textContent=filled+"/24";
+ $("stMoney").querySelector("b").textContent="$"+spent;
+ $("stMoney").querySelector("span").textContent="已用 / $600（剩 $"+(BUDGET-spent)+"）";
+ $("stPricier").querySelector("b").textContent=pricier+"/7";
+ $("stSmall").querySelector("b").textContent=small+"/17";
+ $("stMoney").classList.toggle("warn",spent>BUDGET);
+ $("stPricier").classList.toggle("warn",pricier>7);
+ $("stSmall").classList.toggle("warn",small>17);
+ var bar=$("budgetBar"); bar.classList.toggle("over",spent>BUDGET);
+ bar.querySelector("i").style.width=Math.min(100,spent/BUDGET*100)+"%";
+ $("missing").innerHTML=missing.length
+  ?missing.map(function(n){return "<span>"+n+"</span>"}).join("")
+  :'<span class="done">🎉 24格買齊晒！</span>';
+ $("filledList").innerHTML=list.length?list.map(function(n){var e3=state[n];
+   return '<li><span class="n">'+n+'號</span><span>'+esc(e3.name)+
+   (e3.note?' <small>（'+esc(e3.note)+"）</small>":"")+"</span>"+
+   '<span class="p">'+(e3.tag==="pricier"?"✨貴少少":"🎁小禮物")+
+   (e3.price?" · $"+esc(e3.price):"")+"</span></li>"}).join("")
+  :'<li class="empty">未入任何禮物，㩒上面任何一格開始。</li>';
+ if(filled&&storageOK&&$("savedMsg").textContent.indexOf("尚未")===0)
+  $("savedMsg").textContent="✓ 已載入你之前儲存嘅記錄";
+}
+function onBox(n){
+ if(swapFrom!==null){
+  if(swapFrom===n){cancelSwap();return;}
+  var a=state[swapFrom],b=state[n];
+  if(b)state[swapFrom]=b;else delete state[swapFrom];
+  if(a)state[n]=a;else delete state[n];
+  var from=swapFrom; cancelSwap(); save(); render();
+  toast("⇄ 已將 "+from+" 號同 "+n+" 號交換"); return;
+ }
+ openEditor(n);
+}
+function setTag(t){editTag=t;
+ Array.prototype.forEach.call($("fTag").children,function(btn){
+  btn.classList.toggle("on",btn.dataset.tag===t);});}
+function openEditor(n){
+ editing=n; var e=state[n]||{};
+ $("modalTitle").textContent="第 "+n+" 格禮物";
+ $("fName").value=e.name||""; $("fPrice").value=(e.price==null?"":e.price);
+ $("fNote").value=e.note||""; setTag(e.tag||"small");
+ $("delBtn").style.display=state[n]?"":"none";
+ $("modal").classList.add("show");
+ setTimeout(function(){$("fName").focus()},60);
+}
+function closeEditor(){$("modal").classList.remove("show");editing=null;}
+$("fTag").addEventListener("click",function(ev){
+ if(ev.target.dataset&&ev.target.dataset.tag)setTag(ev.target.dataset.tag);});
+$("saveBtn").addEventListener("click",function(){
+ var name=$("fName").value.trim();
+ if(!name){toast("請入禮物名稱先 🙏");$("fName").focus();return;}
+ var price=$("fPrice").value.trim();
+ state[editing]={name:name,price:price===""?null:Number(price),
+  tag:editTag,note:$("fNote").value.trim()};
+ closeEditor(); save(); render(); toast("✓ 已儲存");
+});
+$("delBtn").addEventListener("click",function(){
+ if(editing!=null&&confirm("刪除第 "+editing+" 格嘅禮物？")){
+  delete state[editing]; closeEditor(); save(); render(); toast("已刪除");}});
+$("cancelBtn").addEventListener("click",closeEditor);
+$("modal").addEventListener("click",function(ev){if(ev.target===this)closeEditor()});
+document.addEventListener("keydown",function(ev){
+ if(ev.key==="Escape"){closeEditor();cancelSwap();}});
+function cancelSwap(){swapFrom=null;document.body.classList.remove("swapping");
+ $("swapBtn").textContent="⇄ Swap 換位";render();}
+$("swapBtn").addEventListener("click",function(){
+ if(swapFrom!==null){cancelSwap();return;}
+ toast("㩒第一格（要搬走嗰格）");
+ var pick=function(ev){};
+ swapFrom="pick"; document.body.classList.add("swapping");
+ $("swapBtn").textContent="✕ 取消換位";
+});
+/* first tap after pressing Swap chooses the source box */
+var _onBox=onBox;
+onBox=function(n){
+ if(swapFrom==="pick"){swapFrom=n;render();
+  toast("已揀 "+n+" 號，而家㩒目標格");return;}
+ _onBox(n);
+};
+function listText(){
+ var lines=["🎄 Advent Calendar 禮物清單"],spent=0;
+ for(var i=1;i<=24;i++){var e=state[i];
+  if(e){if(e.price)spent+=Number(e.price)||0;
+   lines.push(i+"號："+e.name+(e.price?"（$"+e.price+"）":"")+
+    " ["+(e.tag==="pricier"?"貴少少":"小禮物")+"]"+(e.note?" "+e.note:""));}
+  else lines.push(i+"號：（未買）");}
+ lines.push("已用 $"+spent+" / $600，剩 $"+(BUDGET-spent));
+ return lines.join("\n");
+}
+$("copyBtn").addEventListener("click",function(){
+ var txt=listText();
+ function fallback(){var ta=document.createElement("textarea");ta.value=txt;
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");toast("📋 已複製清單");}
+  catch(e){toast("複製唔到，請用下載備份");}
+  ta.remove();}
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(txt).then(function(){toast("📋 已複製清單")},fallback);
+ else fallback();
+});
+$("exportBtn").addEventListener("click",function(){
+ var blob=new Blob([JSON.stringify({app:"advent-calendar-box-planner",version:2,theme:theme,state:state},null,2)],
+  {type:"application/json"});
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="advent-calendar-backup.json";a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+ toast("⬇ 備份已下載");
+});
+$("importBtn").addEventListener("click",function(){$("importFile").click()});
+$("importFile").addEventListener("change",function(){
+ var f=this.files[0]; if(!f)return;
+ var r=new FileReader();
+ r.onload=function(){try{
+   var d=JSON.parse(r.result),s=(d&&d.state)?d.state:d;
+   if(!s||typeof s!=="object")throw 0;
+   if(!confirm("匯入會覆蓋而家嘅記錄，繼續？"))return;
+   state={};
+   for(var k in s){var n=Number(k);
+    if(n>=1&&n<=24&&s[k]&&s[k].name)state[n]={
+     name:String(s[k].name),
+     price:(s[k].price==null||s[k].price==="")?null:Number(s[k].price),
+     tag:s[k].tag==="pricier"?"pricier":"small",
+     note:String(s[k].note||"")};}
+   if(THEMES.indexOf(d.theme)>=0)applyTheme(d.theme);
+   save();render();toast("⬆ 匯入成功");
+  }catch(e){toast("⚠️ 呢個備份檔案唔啱格式")}};
+ r.readAsText(f); this.value="";
+});
+$("clearBtn").addEventListener("click",function(){
+ if(confirm("清除全部24格記錄？呢個動作冇得復原（建議先下載備份）。")){
+  state={};save();render();toast("已清除全部");}});
+load(); applyTheme(theme); render();
+</script>
+</body>
+</html>
