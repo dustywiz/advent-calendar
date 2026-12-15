@@ -20,6 +20,10 @@ html[data-theme="blue"]{--bg1:#eaf4ff;--bg2:#cfe6ff;--bg3:#f6fbff;--deep:#155a9e
 --accent:#5b9bd5;--soft:#a8cdf0;--board1:#bcdcf8;--board2:#8ec3ef;--boardBorder:#4a8ac2;
 --box1:#e1f0fd;--box2:#b3d7f7;--stripe1:#eef6fe;--stripe2:#c2def9;--stripe3:#f4faff;--stripe4:#a5cdf2;
 --tagSmall:#2f7fc4;--inputBorder:#9cc4ea;--shade:rgba(22,50,79,.5);--shadow:rgba(21,90,158,.25)}
+html[data-theme="pink"]{--bg1:#fff0f6;--bg2:#ffd9e8;--bg3:#fff7fa;--deep:#b8326a;--ink:#5c1a35;
+--accent:#e77aa8;--soft:#f5b8d0;--board1:#f9c8dc;--board2:#f49ac1;--boardBorder:#d95d94;
+--box1:#ffeef5;--box2:#ffc7dd;--stripe1:#fff5f9;--stripe2:#f9c8dc;--stripe3:#fffafc;--stripe4:#f5b8d0;
+--tagSmall:#c2437f;--inputBorder:#f0a8c4;--shade:rgba(92,26,53,.5);--shadow:rgba(184,50,106,.25)}
 .themes{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}
 .themes span{font-size:13px;font-weight:600}
 .themeBtn{display:flex;align-items:center;gap:7px;border:2px solid var(--soft);background:#fff;color:var(--ink);
@@ -28,6 +32,7 @@ border-radius:99px;padding:7px 14px 7px 9px;font-size:14px;font-weight:600;curso
 .themeBtn[data-theme="green"] i{background:linear-gradient(140deg,#bfe6cb,#2e9e63)}
 .themeBtn[data-theme="yellow"] i{background:linear-gradient(140deg,#ffe89a,#e6b800)}
 .themeBtn[data-theme="blue"] i{background:linear-gradient(140deg,#bcdcf8,#2f7fc4)}
+.themeBtn[data-theme="pink"] i{background:linear-gradient(140deg,#ffd9e8,#e7548f)}
 .themeBtn.on{border-color:var(--deep);box-shadow:0 0 0 2px var(--soft)}
 html,body{margin:0;padding:0;overflow-x:hidden}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Microsoft JhengHei",sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2) 55%,var(--bg3));color:var(--ink)}
@@ -47,7 +52,7 @@ h1{font-size:22px;margin:4px 0 2px;text-align:center;color:var(--deep)}
 .saved{text-align:center;font-size:12px;opacity:.7;margin:0 0 8px}
 </style>
 <script>try{var _d=JSON.parse(localStorage.getItem("advent-calendar-box-planner-v1")||"null");
-if(_d&&["green","yellow","blue"].indexOf(_d.theme)>=0)document.documentElement.dataset.theme=_d.theme;}catch(e){}</script>
+if(_d&&["green","yellow","blue","pink"].indexOf(_d.theme)>=0)document.documentElement.dataset.theme=_d.theme;}catch(e){}</script>
 </head>
 <body>
 <div class="wrap">
@@ -58,6 +63,7 @@ if(_d&&["green","yellow","blue"].indexOf(_d.theme)>=0)document.documentElement.d
 <button type="button" class="themeBtn" data-theme="green" aria-pressed="false"><i></i>綠色</button>
 <button type="button" class="themeBtn" data-theme="yellow" aria-pressed="false"><i></i>黃色</button>
 <button type="button" class="themeBtn" data-theme="blue" aria-pressed="false"><i></i>藍色</button>
+<button type="button" class="themeBtn" data-theme="pink" aria-pressed="false"><i></i>🩷 粉紅色</button>
 </div>
 <div class="notice" id="storageWarn">⚠️ 呢個瀏覽器唔畀儲存資料（可能係私人模式），閂咗頁面記錄會唔見。建議用「下載備份」保存，或者用正常模式開。</div>
 <div class="stats">
@@ -158,19 +164,20 @@ ul.filledList .p{margin-left:auto;flex:none;opacity:.75;font-size:13px}
 /* Layout on a 24-col x 21-row grid: [number, colStart, colEnd, rowStart, rowEnd]
    17=23 square (4x4); 18=2 (8x3); 5 taller (12x3); 14 longer/wider (9 wide)
    and 14/22 taller (3); 1=8=4=6 (4x3); 15/10/11 are 5 wide (>8) and equal
-   height (2); 4 (4 wide) wider than 13 (3 wide); 24 tall centre, 4 wide. */
+   height (2); 4 (4 wide) wider than 13 (3 wide); 13=16 (3x3);
+   24 tall centre, 4 wide. */
 var LAYOUT=[
 [5,1,13,1,4],[3,13,16,1,4],[21,16,18,1,4],[7,18,25,1,7],
 [18,1,9,4,7],[24,9,13,4,22],[2,1,9,7,10],
 [20,13,18,4,7],[22,13,16,7,10],[14,16,25,7,10],
 [8,1,5,10,13],[4,5,9,10,13],[12,13,25,10,13],
-[15,1,6,13,15],[13,6,9,13,17],[17,13,17,13,17],[23,17,21,13,17],[9,21,25,13,22],
-[10,1,6,15,17],[11,1,6,17,19],[16,6,9,17,19],
+[15,1,6,13,15],[13,6,9,13,16],[17,13,17,13,17],[23,17,21,13,17],[9,21,25,13,22],
+[10,1,6,15,17],[11,1,6,17,19],[16,6,9,16,19],
 [1,1,5,19,22],[6,5,9,19,22],[19,13,21,17,22]
 ];
 var KEY="advent-calendar-box-planner-v1", BUDGET=600;
 var state={}; /* { "1": {name,price,tag,note}, ... } */
-var theme="green", THEMES=["green","yellow","blue"];
+var theme="green", THEMES=["green","yellow","blue","pink"];
 var storageOK=true, editing=null, editTag="small", swapFrom=null;
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
